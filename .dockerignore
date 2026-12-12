@@ -1,0 +1,33 @@
+# Python virtual environments
+venv/
+.venv/
+env/
+
+# Git files
+.git/
+.gitignore
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Jupyter notebooks
+.ipynb_checkpoints/
+*.ipynb
+
+# Training datasets
+data/
+
+# Development reports
+reports/
+
+# Temporary files
+*.log
+.DS_Store
+Thumbs.db
+
+# Environment and secrets
+.env
+.streamlit/secrets.toml
