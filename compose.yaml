@@ -1,0 +1,9 @@
+services:
+  churn-app:
+    build: .
+    container_name: churn-app-compose
+
+    ports:
+      - "8504:8501"
+
+    restart: unless-stopped
