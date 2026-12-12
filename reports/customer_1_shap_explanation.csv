@@ -1,0 +1,46 @@
+Feature,Encoded_Value,SHAP_Value,Effect,Absolute_SHAP
+cat__InternetService_Fiber optic,0.0,-0.06635379934345263,Decreases Churn,0.06635379934345263
+cat__Contract_Month-to-month,1.0,0.04452477843531292,Increases Churn,0.04452477843531292
+cat__PaperlessBilling_No,1.0,-0.036619948568197884,Decreases Churn,0.036619948568197884
+num__MonthlyCharges,-0.46722282317668157,-0.03401318115318184,Decreases Churn,0.03401318115318184
+num__tenure,-0.9559778674420595,0.03304231577603539,Increases Churn,0.03304231577603539
+cat__OnlineSecurity_No,1.0,0.02610617871674353,Increases Churn,0.02610617871674353
+cat__PaymentMethod_Electronic check,0.0,-0.018810476687857,Decreases Churn,0.018810476687857
+cat__MultipleLines_No,1.0,-0.014163170630619537,Decreases Churn,0.014163170630619537
+cat__OnlineBackup_No,0.0,-0.012053023600862607,Decreases Churn,0.012053023600862607
+cat__TechSupport_No,1.0,0.010777684343103708,Increases Churn,0.010777684343103708
+num__SeniorCitizen,-0.44177295439277764,-0.009723148445332857,Decreases Churn,0.009723148445332857
+cat__Contract_Two year,0.0,0.006142276802129695,Increases Churn,0.006142276802129695
+cat__StreamingTV_Yes,0.0,-0.00544783368309661,Decreases Churn,0.00544783368309661
+cat__PhoneService_No,0.0,-0.004390770168955777,Decreases Churn,0.004390770168955777
+cat__Contract_One year,0.0,-0.004378717272293775,Decreases Churn,0.004378717272293775
+num__TotalCharges,-0.8041830086607499,0.004184234615944768,Increases Churn,0.004184234615944768
+cat__StreamingMovies_Yes,0.0,-0.004096731130229868,Decreases Churn,0.004096731130229868
+cat__StreamingMovies_No,1.0,-0.002885128427561792,Decreases Churn,0.002885128427561792
+cat__StreamingTV_No,1.0,-0.002711476011030094,Decreases Churn,0.002711476011030094
+cat__MultipleLines_Yes,0.0,-0.0025686947631828744,Decreases Churn,0.0025686947631828744
+cat__InternetService_DSL,1.0,-0.0025287251111633107,Decreases Churn,0.0025287251111633107
+cat__Dependents_No,1.0,0.002096639419755275,Increases Churn,0.002096639419755275
+cat__PaymentMethod_Mailed check,1.0,-0.0018404023099645745,Decreases Churn,0.0018404023099645745
+cat__Partner_No,0.0,0.0010254731417009325,Increases Churn,0.0010254731417009325
+cat__TechSupport_Yes,0.0,-0.0007689331600482716,Decreases Churn,0.0007689331600482716
+cat__InternetService_No,0.0,0.0006423421061015752,Increases Churn,0.0006423421061015752
+cat__DeviceProtection_No,1.0,0.0005988885262814578,Increases Churn,0.0005988885262814578
+cat__OnlineBackup_Yes,1.0,-0.00043468402828715996,Decreases Churn,0.00043468402828715996
+cat__gender_Female,1.0,0.0004041165985333057,Increases Churn,0.0004041165985333057
+cat__DeviceProtection_Yes,0.0,-0.00031287420804113726,Decreases Churn,0.00031287420804113726
+cat__PaymentMethod_Credit card (automatic),0.0,0.00017252482114476705,Increases Churn,0.00017252482114476705
+cat__OnlineSecurity_Yes,0.0,0.00013795073035940397,Increases Churn,0.00013795073035940397
+cat__PaymentMethod_Bank transfer (automatic),0.0,-8.016985276299178e-05,Decreases Churn,8.016985276299178e-05
+cat__PhoneService_Yes,1.0,0.0,Decreases Churn,0.0
+cat__Dependents_Yes,0.0,0.0,Decreases Churn,0.0
+cat__gender_Male,0.0,0.0,Decreases Churn,0.0
+cat__Partner_Yes,1.0,0.0,Decreases Churn,0.0
+cat__TechSupport_No internet service,0.0,0.0,Decreases Churn,0.0
+cat__DeviceProtection_No internet service,0.0,0.0,Decreases Churn,0.0
+cat__OnlineBackup_No internet service,0.0,0.0,Decreases Churn,0.0
+cat__OnlineSecurity_No internet service,0.0,0.0,Decreases Churn,0.0
+cat__MultipleLines_No phone service,0.0,0.0,Decreases Churn,0.0
+cat__StreamingTV_No internet service,0.0,0.0,Decreases Churn,0.0
+cat__StreamingMovies_No internet service,0.0,0.0,Decreases Churn,0.0
+cat__PaperlessBilling_Yes,0.0,0.0,Decreases Churn,0.0
