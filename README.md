@@ -305,6 +305,14 @@ docker rm churn-app
 ```
 
 The Docker image remains available until you remove it separately.
+### Running with Docker Compose
+
+Docker Compose provides an easier way to build, start and manage the application.
+
+**1. Build and start the application**
+
+```bash
+docker compose up --build -d
 
 ## What I'd Like to Improve Next
 
