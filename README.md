@@ -238,6 +238,74 @@ The saved XGBoost model and SHAP background data are included in the repository,
 
 To run the complete notebook workflow from the beginning, download the IBM Telco Customer Churn dataset and place it at the path mentioned in the Dataset section.
 
+## Running the Application with Docker
+
+You can also run this project using Docker, without installing all the Python libraries directly on your computer.
+
+### 1. Install Docker Desktop
+
+Download and install Docker Desktop:
+
+https://www.docker.com/products/docker-desktop/
+
+Make sure Docker Desktop is running.
+
+### 2. Clone the project
+
+```bash
+git clone https://github.com/gohitha-datta/customer-churn-prediction.git
+```
+
+### 3. Open the project folder
+
+```bash
+cd customer-churn-prediction
+```
+
+### 4. Build the Docker image
+
+```bash
+docker build -t customer-churn-prediction .
+```
+
+This creates a Docker image containing the Python environment, required libraries, Streamlit application and saved model files.
+
+### 5. Start the Docker container
+
+```bash
+docker run -d --name churn-app -p 8503:8501 customer-churn-prediction
+```
+
+### 6. Open the application
+
+Visit:
+
+http://localhost:8503
+
+The Customer Churn Prediction application should now be available in your browser.
+
+### 7. Stop the container
+
+When you finish using the application, run:
+
+```bash
+docker stop churn-app
+```
+
+To start it again:
+
+```bash
+docker start churn-app
+```
+
+To remove the stopped container:
+
+```bash
+docker rm churn-app
+```
+
+The Docker image remains available until you remove it separately.
+
 ## What I'd Like to Improve Next
 
 There are still several things that could make this project better:
