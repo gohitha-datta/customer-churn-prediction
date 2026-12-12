@@ -20,3 +20,6 @@ data/processed/*
 # Trained model files
 models/*
 !models/.gitkeep
+# Include required model files for deployment
+!models/final_churn_model.joblib
+!models/shap_background_data.joblib
