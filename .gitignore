@@ -29,3 +29,5 @@ database/*.db
 database/*.db-shm
 database/*.db-wal
 database/*.db-journal
+# Streamlit secrets (private database credentials)
+.streamlit/secrets.toml
