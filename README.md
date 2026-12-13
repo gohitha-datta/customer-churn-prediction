@@ -344,12 +344,12 @@ The project is also available as a public Docker image. You can run it without b
 
 https://hub.docker.com/r/datta2601/customer-churn-prediction
 
-**Published image:** `datta2601/customer-churn-prediction:v1.1`
+**Published image:** `datta2601/customer-churn-prediction:v1.2`
 
 **1. Download the image**
 
 ```bash
-docker pull datta2601/customer-churn-prediction:v1.1
+docker pull datta2601/customer-churn-prediction:v1.2
 ```
 
 **2. Run the application**
@@ -357,13 +357,13 @@ docker pull datta2601/customer-churn-prediction:v1.1
 For Windows PowerShell:
 
 ```powershell
-docker run -d --name churn-app -p 8501:8501 -v "${PWD}\database:/app/database" datta2601/customer-churn-prediction:v1.1
+docker run -d --name churn-app -p 8501:8501 -v "${PWD}\database:/app/database" datta2601/customer-churn-prediction:v1.2
 ```
 
 For macOS or Linux:
 
 ```bash
-docker run -d --name churn-app -p 8501:8501 -v "$(pwd)/database:/app/database" datta2601/customer-churn-prediction:v1.1
+docker run -d --name churn-app -p 8501:8501 -v "$(pwd)/database:/app/database" datta2601/customer-churn-prediction:v1.2
 ```
 
 **3. Open the application**
@@ -390,26 +390,69 @@ To remove the container:
 docker rm churn-app
 ```
 
-**Prediction History and Database Persistence**
 
-The application uses SQLite to store prediction history. The database is mounted from the local `database` folder into the Docker container.
+### Database Architecture and Prediction History
 
-This ensures that prediction records are preserved even when the container is deleted and recreated, as long as the same local database folder is mounted.
+This project supports two database systems depending on the deployment environment.
 
-Database files are excluded from Git using `.gitignore` to keep prediction records private.
+**1. Supabase PostgreSQL (Cloud Application)**
+
+The deployed Streamlit Cloud application uses Supabase PostgreSQL to store customer prediction history.
+
+- Stores churn probability, predicted class, classification threshold and timestamp.
+- Maintains prediction history across application restarts and browser refreshes.
+- Uses secure database credentials stored in Streamlit Cloud Secrets.
+- Supports migration of historical prediction records from SQLite.
+
+**2. SQLite (Local and Docker Applications)**
+
+Local Docker deployments use SQLite when Supabase credentials are not configured.
+
+The database is stored at:
+
+`database/prediction_history.db`
+
+Docker Compose mounts the local database folder into the container:
+
+```yaml
+volumes:
+  - ./database:/app/database
+```
+
+This preserves prediction history even when the Docker container is removed and recreated, provided the same database folder is mounted.
+
+**3. Database Selection**
+
+The application automatically selects its database:
+
+| Environment | Database |
+|---|---|
+| Streamlit Cloud | Supabase PostgreSQL |
+| Local VS Code with Supabase secrets | Supabase PostgreSQL |
+| Docker without Supabase secrets | SQLite |
+
+**4. Security**
+
+- Supabase credentials are stored in Streamlit Secrets or the local `.streamlit/secrets.toml` file.
+- Secret files are excluded from Git using `.gitignore`.
+- SQLite database files are excluded from Git to protect prediction records.
+- Supabase Row Level Security (RLS) is enabled on the predictions table.
+
+The database manager in `src/database_manager.py` handles database connections, prediction storage, history retrieval and deletion.
+
 
 ## What I'd Like to Improve Next
 
-There are still several things that could make this project better:
+With the core machine learning pipeline, web application, cloud database and Docker deployment completed, the next improvements I would like to explore are:
 
-- Store customer prediction history permanently using a database.
-- Add user authentication and different access levels.
-- Build a dashboard to explore customer churn statistics.
-- Add customer segmentation to identify groups with similar churn patterns.
-- Monitor model performance and retrain it when necessary.
-- Deploy the application so it can be accessed online.
+- Add user authentication and role-based access.
+- Build an advanced dashboard to explore customer churn statistics.
+- Implement customer segmentation to identify groups with similar churn patterns.
+- Monitor model performance and develop an automated retraining workflow.
+- Improve model evaluation using a completely untouched test dataset.
+- Add automated testing and continuous integration.
 
-These improvements could make the project more useful beyond a demonstration.
+These improvements could make the application more reliable, scalable and useful for real-world business decision-making.
 
 ## Final Note
 
