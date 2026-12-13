@@ -23,3 +23,9 @@ models/*
 # Include required model files for deployment
 !models/final_churn_model.joblib
 !models/shap_background_data.joblib
+
+# SQLite database files (keep customer records private)
+database/*.db
+database/*.db-shm
+database/*.db-wal
+database/*.db-journal

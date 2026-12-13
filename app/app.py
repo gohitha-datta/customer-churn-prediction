@@ -10,6 +10,20 @@ import shap
 import matplotlib.pyplot as plt
 
 from pathlib import Path
+import sys
+
+
+# Find the main project folder and make the src package importable.
+PROJECT_FOLDER = Path(__file__).resolve().parent.parent
+if str(PROJECT_FOLDER) not in sys.path:
+    sys.path.insert(0, str(PROJECT_FOLDER))
+
+from src.database_manager import (
+    initialize_database,
+    save_prediction,
+    get_prediction_history,
+    clear_prediction_history,
+)
 
 
 # 2. Configure the Streamlit page
@@ -19,6 +33,13 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="expanded"
 )
+
+# Initialize the SQLite database and its predictions table.
+try:
+    initialize_database()
+except Exception as error:
+    st.error(f"Unable to initialize the prediction database: {error}")
+    st.stop()
 
 # Professional dashboard styling
 st.markdown("""
@@ -102,13 +123,6 @@ try:
 except Exception as error:
     st.error(f"Unable to load the model: {error}")
     st.stop()
-# Initialize prediction history
-if "prediction_history" not in st.session_state:
-    st.session_state.prediction_history = []
-
-print("Prediction history initialized successfully!")
-
-
 # 4. Load the SHAP explainer
 @st.cache_resource
 def load_shap_explainer():
@@ -372,33 +386,20 @@ if submitted:
     else:
         prediction = "Stayed"
 
-    # Store customer prediction in session history
-    customer_number = (
-        len(st.session_state.prediction_history) + 1
+    # Save this prediction permanently in the SQLite database.
+    try:
+        prediction_record_id = save_prediction(
+            churn_probability,
+            prediction,
+            threshold
+        )
+    except Exception as error:
+        st.error(f"The prediction was generated, but could not be saved: {error}")
+        st.stop()
+
+    st.caption(
+        f"Prediction saved to permanent history (record #{prediction_record_id})."
     )
-
-    prediction_record = {
-        "Customer": f"Customer {customer_number}",
-        "Churn Probability": round(
-            churn_probability * 100, 2
-        ),
-        "Prediction": prediction,
-        "Threshold": round(threshold * 100, 2)
-    }
-
-    # Append prediction to history
-    st.session_state.prediction_history.append(
-        prediction_record
-    )
-
-    # Retrieve the saved classification threshold
-    threshold = model_bundle["threshold"]
-
-    # Apply the selected threshold to make the prediction
-    if churn_probability >= threshold:
-        prediction = "Churn"
-    else:
-        prediction = "Stayed"
 
     # Display prediction results
     st.divider()
@@ -784,36 +785,74 @@ if submitted:
         mime="text/csv",
         use_container_width=True
     )
-    # Display prediction history
+# 9. Display prediction history stored in SQLite
 st.divider()
-
 st.header("Customer Prediction History")
 
-if st.session_state.prediction_history:
+try:
+    history_records = get_prediction_history()
+except Exception as error:
+    st.error(f"Unable to retrieve prediction history: {error}")
+    history_records = []
 
-    # Convert prediction history into a DataFrame
-    history_df = pd.DataFrame(
-        st.session_state.prediction_history
+# Show a confirmation after the history has been cleared.
+if st.session_state.pop("history_cleared_message", False):
+    st.success("Prediction history cleared successfully!")
+
+if history_records:
+    # Convert database records into a DataFrame.
+    history_df = pd.DataFrame(history_records)
+
+    # Show records in the order they were originally saved.
+    history_df = history_df.sort_values("id").reset_index(drop=True)
+
+    # Create familiar customer labels for the history table.
+    history_df.insert(
+        0,
+        "Customer",
+        [f"Customer {number}" for number in range(1, len(history_df) + 1)]
     )
 
-    # Display history table
+    # Convert stored probabilities and thresholds to percentages.
+    history_df["churn_probability"] = (
+        history_df["churn_probability"] * 100
+    ).round(2)
+    history_df["threshold"] = (
+        history_df["threshold"] * 100
+    ).round(2)
+
+    # Give the columns clear names for display and download.
+    history_df = history_df.rename(columns={
+        "churn_probability": "Churn Probability (%)",
+        "prediction": "Prediction",
+        "threshold": "Threshold (%)",
+        "created_at": "Date & Time"
+    })
+
+    # Keep only the columns that users need to see.
+    history_df = history_df[[
+        "Customer",
+        "Churn Probability (%)",
+        "Prediction",
+        "Threshold (%)",
+        "Date & Time"
+    ]]
+
+    # Display all saved predictions.
     st.dataframe(
         history_df,
         use_container_width=True,
         hide_index=True
     )
 
-    # Display total predictions
+    # Display the total number of saved predictions.
     st.metric(
         "Total Customers Analyzed",
-        len(st.session_state.prediction_history)
+        len(history_df)
     )
-        # Convert prediction history into CSV
-    history_csv = history_df.to_csv(
-        index=False
-    ).encode("utf-8")
 
-    # Download prediction history
+    # Allow users to download the permanent prediction history.
+    history_csv = history_df.to_csv(index=False).encode("utf-8")
     st.download_button(
         label="Download Prediction History",
         data=history_csv,
@@ -822,17 +861,16 @@ if st.session_state.prediction_history:
         use_container_width=True
     )
 
-    # Clear history button
+    # Clear the database history when requested.
     if st.button("Clear Prediction History"):
-
-        st.session_state.prediction_history = []
-
-        st.success("Prediction history cleared!")
-
-        st.rerun()
+        try:
+            clear_prediction_history()
+            st.session_state["history_cleared_message"] = True
+            st.rerun()
+        except Exception as error:
+            st.error(f"Unable to clear prediction history: {error}")
 
 else:
-
     st.info(
         "No prediction history available yet. "
         "Submit customer details to begin."

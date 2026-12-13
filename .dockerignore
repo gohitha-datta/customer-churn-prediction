@@ -31,3 +31,8 @@ Thumbs.db
 # Environment and secrets
 .env
 .streamlit/secrets.toml
+# Exclude private SQLite database records
+database/*.db
+database/*.db-shm
+database/*.db-wal
+database/*.db-journal

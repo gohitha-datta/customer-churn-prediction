@@ -6,4 +6,8 @@ services:
     ports:
       - "8504:8501"
 
+    # Keep database records outside the container
+    volumes:
+      - ./database:/app/database
+
     restart: unless-stopped
