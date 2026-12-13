@@ -314,6 +314,39 @@ Docker Compose provides an easier way to build, start and manage the application
 ```bash
 docker compose up --build -d
 
+### Running the Published Image from Docker Hub
+
+The Docker image is publicly available on Docker Hub, so you can run the application without building the image yourself.
+
+**1. Download the image**
+
+```bash
+docker pull datta2601/customer-churn-prediction:v1.0
+```
+
+**2. Run the application**
+
+```bash
+docker run -d --name churn-app -p 8501:8501 datta2601/customer-churn-prediction:v1.0
+```
+
+**3. Open the application**
+
+Visit:
+
+http://localhost:8501
+
+**4. Stop the container**
+
+```bash
+docker stop churn-app
+```
+
+**Docker Hub Repository:**  
+https://hub.docker.com/r/datta2601/customer-churn-prediction
+
+**Published image:** `datta2601/customer-churn-prediction:v1.0`
+
 ## What I'd Like to Improve Next
 
 There are still several things that could make this project better:
