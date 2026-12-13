@@ -334,7 +334,7 @@ with st.form("customer_details_form"):
     # Submit button
     submitted = st.form_submit_button(
         "Submit Customer Details",
-        use_container_width=True
+        width="stretch"
     )
 
 
@@ -783,7 +783,7 @@ if submitted:
         data=report_csv,
         file_name="customer_churn_prediction_report.csv",
         mime="text/csv",
-        use_container_width=True
+        width="stretch"
     )
 # 9. Display prediction history stored in SQLite
 st.divider()
@@ -841,7 +841,7 @@ if history_records:
     # Display all saved predictions.
     st.dataframe(
         history_df,
-        use_container_width=True,
+        width="stretch",
         hide_index=True
     )
 
@@ -858,7 +858,7 @@ if history_records:
         data=history_csv,
         file_name="customer_prediction_history.csv",
         mime="text/csv",
-        use_container_width=True
+        width="stretch"
     )
 
     # Clear the database history when requested.
