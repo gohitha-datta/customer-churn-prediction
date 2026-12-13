@@ -305,29 +305,65 @@ docker rm churn-app
 ```
 
 The Docker image remains available until you remove it separately.
+
 ### Running with Docker Compose
 
-Docker Compose provides an easier way to build, start and manage the application.
+Docker Compose makes it easier to build, start and manage the application. It also keeps prediction history persistent using a local SQLite database.
 
 **1. Build and start the application**
 
 ```bash
 docker compose up --build -d
+```
+
+**2. Check the container status**
+
+```bash
+docker compose ps
+```
+
+**3. Open the application**
+
+Visit:
+
+http://localhost:8504
+
+**4. Stop the application**
+
+```bash
+docker compose down
+```
+
+The prediction history is stored in `database/prediction_history.db` on your computer. The Docker Compose volume maps this folder to the container, so prediction records remain available even after the container is removed and recreated.
 
 ### Running the Published Image from Docker Hub
 
-The Docker image is publicly available on Docker Hub, so you can run the application without building the image yourself.
+The project is also available as a public Docker image. You can run it without building the image yourself.
+
+**Docker Hub Repository:**
+
+https://hub.docker.com/r/datta2601/customer-churn-prediction
+
+**Published image:** `datta2601/customer-churn-prediction:v1.1`
 
 **1. Download the image**
 
 ```bash
-docker pull datta2601/customer-churn-prediction:v1.0
+docker pull datta2601/customer-churn-prediction:v1.1
 ```
 
 **2. Run the application**
 
+For Windows PowerShell:
+
+```powershell
+docker run -d --name churn-app -p 8501:8501 -v "${PWD}\database:/app/database" datta2601/customer-churn-prediction:v1.1
+```
+
+For macOS or Linux:
+
 ```bash
-docker run -d --name churn-app -p 8501:8501 datta2601/customer-churn-prediction:v1.0
+docker run -d --name churn-app -p 8501:8501 -v "$(pwd)/database:/app/database" datta2601/customer-churn-prediction:v1.1
 ```
 
 **3. Open the application**
@@ -342,10 +378,25 @@ http://localhost:8501
 docker stop churn-app
 ```
 
-**Docker Hub Repository:**  
-https://hub.docker.com/r/datta2601/customer-churn-prediction
+To start it again:
 
-**Published image:** `datta2601/customer-churn-prediction:v1.0`
+```bash
+docker start churn-app
+```
+
+To remove the container:
+
+```bash
+docker rm churn-app
+```
+
+**Prediction History and Database Persistence**
+
+The application uses SQLite to store prediction history. The database is mounted from the local `database` folder into the Docker container.
+
+This ensures that prediction records are preserved even when the container is deleted and recreated, as long as the same local database folder is mounted.
+
+Database files are excluded from Git using `.gitignore` to keep prediction records private.
 
 ## What I'd Like to Improve Next
 
