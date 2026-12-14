@@ -22,7 +22,6 @@ from src.database_manager import (
     initialize_database,
     save_prediction,
     get_prediction_history,
-    clear_prediction_history,
 )
 
 
@@ -785,43 +784,47 @@ if submitted:
         mime="text/csv",
         width="stretch"
     )
-# 9. Display prediction history stored in SQLite
+
+# 9. Display prediction history
 st.divider()
 st.header("Customer Prediction History")
 
 try:
     history_records = get_prediction_history()
+
 except Exception as error:
     st.error(f"Unable to retrieve prediction history: {error}")
     history_records = []
 
-# Show a confirmation after the history has been cleared.
-if st.session_state.pop("history_cleared_message", False):
-    st.success("Prediction history cleared successfully!")
 
 if history_records:
+
     # Convert database records into a DataFrame.
     history_df = pd.DataFrame(history_records)
 
-    # Show records in the order they were originally saved.
+    # Show records in chronological order.
     history_df = history_df.sort_values("id").reset_index(drop=True)
 
-    # Create familiar customer labels for the history table.
+    # Create customer labels.
     history_df.insert(
         0,
         "Customer",
-        [f"Customer {number}" for number in range(1, len(history_df) + 1)]
+        [
+            f"Customer {number}"
+            for number in range(1, len(history_df) + 1)
+        ]
     )
 
-    # Convert stored probabilities and thresholds to percentages.
+    # Convert probabilities and thresholds into percentages.
     history_df["churn_probability"] = (
         history_df["churn_probability"] * 100
     ).round(2)
+
     history_df["threshold"] = (
         history_df["threshold"] * 100
     ).round(2)
 
-    # Give the columns clear names for display and download.
+    # Rename columns for display.
     history_df = history_df.rename(columns={
         "churn_probability": "Churn Probability (%)",
         "prediction": "Prediction",
@@ -829,7 +832,7 @@ if history_records:
         "created_at": "Date & Time"
     })
 
-    # Keep only the columns that users need to see.
+    # Select the required columns.
     history_df = history_df[[
         "Customer",
         "Churn Probability (%)",
@@ -838,21 +841,24 @@ if history_records:
         "Date & Time"
     ]]
 
-    # Display all saved predictions.
+    # Display prediction history.
     st.dataframe(
         history_df,
         width="stretch",
         hide_index=True
     )
 
-    # Display the total number of saved predictions.
+    # Display total customers analyzed.
     st.metric(
         "Total Customers Analyzed",
         len(history_df)
     )
 
-    # Allow users to download the permanent prediction history.
-    history_csv = history_df.to_csv(index=False).encode("utf-8")
+    # Download prediction history.
+    history_csv = history_df.to_csv(
+        index=False
+    ).encode("utf-8")
+
     st.download_button(
         label="Download Prediction History",
         data=history_csv,
@@ -860,15 +866,6 @@ if history_records:
         mime="text/csv",
         width="stretch"
     )
-
-    # Clear the database history when requested.
-    if st.button("Clear Prediction History"):
-        try:
-            clear_prediction_history()
-            st.session_state["history_cleared_message"] = True
-            st.rerun()
-        except Exception as error:
-            st.error(f"Unable to clear prediction history: {error}")
 
 else:
     st.info(

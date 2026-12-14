@@ -31,3 +31,5 @@ database/*.db-wal
 database/*.db-journal
 # Streamlit secrets (private database credentials)
 .streamlit/secrets.toml
+# Supabase database backups (private)
+backups/
