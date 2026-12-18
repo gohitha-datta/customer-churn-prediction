@@ -36,3 +36,19 @@ database/*.db
 database/*.db-shm
 database/*.db-wal
 database/*.db-journal
+# Private Supabase backups and database exports
+backups/
+**/backups/
+
+# Additional environment secrets
+.env.*
+!.env.example
+
+# Other local database formats
+database/*.sqlite
+database/*.sqlite3
+database/*.sqlite-*
+
+# Private keys
+*.pem
+*.key
