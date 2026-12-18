@@ -153,7 +153,7 @@ The application currently includes:
 - A summary of features increasing and decreasing the churn prediction.
 - Suggested customer retention actions.
 - Downloadable customer prediction reports in CSV format.
-- Prediction history for the current Streamlit session.
+- Persistent prediction history stored in Supabase PostgreSQL or local SQLite, depending on configuration.
 - An option to download prediction history.
 
 The application uses the saved model pipeline, so the same preprocessing steps used during training are applied to new customer information.
@@ -344,12 +344,12 @@ The project is also available as a public Docker image. You can run it without b
 
 https://hub.docker.com/r/datta2601/customer-churn-prediction
 
-**Published image:** `datta2601/customer-churn-prediction:v1.2`
+**Published image:** `datta2601/customer-churn-prediction:v1.3`
 
 **1. Download the image**
 
 ```bash
-docker pull datta2601/customer-churn-prediction:v1.2
+docker pull datta2601/customer-churn-prediction:v1.3
 ```
 
 **2. Run the application**
@@ -357,13 +357,13 @@ docker pull datta2601/customer-churn-prediction:v1.2
 For Windows PowerShell:
 
 ```powershell
-docker run -d --name churn-app -p 8501:8501 -v "${PWD}\database:/app/database" datta2601/customer-churn-prediction:v1.2
+docker run -d --name churn-app -p 8501:8501 -v "${PWD}\database:/app/database" datta2601/customer-churn-prediction:v1.3
 ```
 
 For macOS or Linux:
 
 ```bash
-docker run -d --name churn-app -p 8501:8501 -v "$(pwd)/database:/app/database" datta2601/customer-churn-prediction:v1.2
+docker run -d --name churn-app -p 8501:8501 -v "$(pwd)/database:/app/database" datta2601/customer-churn-prediction:v1.3
 ```
 
 **3. Open the application**
@@ -438,7 +438,13 @@ The application automatically selects its database:
 - SQLite database files are excluded from Git to protect prediction records.
 - Supabase Row Level Security (RLS) is enabled on the predictions table.
 
-The database manager in `src/database_manager.py` handles database connections, prediction storage, history retrieval and deletion.
+The database manager in `src/database_manager.py` handles database connections, prediction storage and history retrieval.
+
+The Streamlit interface does not expose a control for clearing prediction history.
+
+The Supabase application role was tested to allow INSERT and SELECT operations while blocking UPDATE and DELETE operations.
+
+The local Docker deployment uses SQLite and a mounted database folder for persistent storage. PostgreSQL role permissions do not apply to SQLite.
 
 
 ## What I'd Like to Improve Next
